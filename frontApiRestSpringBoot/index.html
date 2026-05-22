@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanUp — Iniciar sesión</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/login.js" defer></script>
+</head>
+<body class="auth-page">
+
+<!-- ═══ LEFT: brand hero ═══ -->
+<aside class="auth-hero">
+    <div class="auth-hero-top">
+        <img class="auth-hero-logo" src="/logo.png" alt="PlanUp">
+        <span class="auth-hero-brand">PlanUp</span>
+    </div>
+
+    <div class="auth-hero-content">
+        <span class="auth-hero-eyebrow">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--cyan-500);display:inline-block"></span>
+            Gestor de tareas
+        </span>
+        <h2>Organiza tu día.<br><em>Sube de nivel.</em></h2>
+        <p class="lede">
+            Listas, categorías, etiquetas y calendario en un mismo sitio. Convierte el caos en un plan con un par de clics.
+        </p>
+        <ul class="auth-hero-features">
+            <li><span class="check">✓</span> Prioridades y progreso por tarea</li>
+            <li><span class="check">✓</span> Calendario con fechas límite</li>
+            <li><span class="check">✓</span> Categorías globales y etiquetas propias</li>
+        </ul>
+    </div>
+
+    <div class="auth-hero-foot">
+        <span>© 2026 PlanUp<span class="dot"></span>Hecho con Spring Boot</span>
+        <span>v1.0</span>
+    </div>
+</aside>
+
+<!-- ═══ RIGHT: form ═══ -->
+<main class="auth-form-wrap">
+    <div class="auth-card">
+        <h1>Bienvenido de nuevo</h1>
+        <p class="auth-subtitle">Inicia sesión para gestionar tus tareas</p>
+
+        <div id="login-info"  class="alert alert-success hidden"></div>
+        <div id="login-error" class="alert alert-error   hidden"></div>
+
+        <div class="form-group">
+            <label for="username">Usuario</label>
+            <input type="text" id="username" placeholder="Tu nombre de usuario" autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="Tu contraseña" autocomplete="current-password">
+        </div>
+
+        <button id="btn-login" class="btn btn-primary btn-block" onclick="doLogin()">Entrar</button>
+
+        <div class="auth-toggle">
+            ¿No tienes cuenta? <a href="/register.html">Regístrate aquí</a>
+        </div>
+        <div class="auth-toggle" style="margin-top:.5rem">
+            <a href="#" onclick="openForgotModal(); return false;">¿Olvidaste tu contraseña?</a>
+        </div>
+    </div>
+</main>
+
+<!-- ── Modal recuperar contraseña ── -->
+<div id="forgot-overlay" class="overlay hidden">
+    <div class="modal-box" style="max-width:400px">
+        <h2>Recuperar contraseña</h2>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:1rem">
+            Introduce tu email y te enviaremos un enlace para crear una nueva contraseña.
+        </p>
+
+        <div id="forgot-error"   class="alert alert-error   hidden"></div>
+        <div id="forgot-success" class="alert alert-success hidden"></div>
+
+        <div id="forgot-form">
+            <div class="form-group">
+                <label for="forgot-email">Email</label>
+                <input type="email" id="forgot-email" placeholder="tu@email.com">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeForgotModal()">Cancelar</button>
+                <button id="btn-forgot" class="btn btn-primary" onclick="doForgotPassword()">Enviar enlace</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

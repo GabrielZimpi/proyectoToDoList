@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanUp — Panel de Administración</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="stylesheet" href="/styles.css">
+    <style>html { visibility: hidden; }</style>
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('planup-theme') || 'light');
+        const _auth = sessionStorage.getItem('auth');
+        const _role = sessionStorage.getItem('role');
+        if (!_auth) {
+            window.location.replace('/index.html');
+        } else if (_role && _role !== 'ADMIN') {
+            window.location.replace('/app.html');
+        }
+    </script>
+    <script src="/admin.js" defer></script>
+</head>
+<body class="app-page">
+
+<header class="app-header">
+    <div class="header-top">
+        <div class="app-header-left">
+            <img class="app-brand-logo" src="/logo.png" alt="PlanUp">
+            <h1>PlanUp <span class="sub">Panel de Administración</span></h1>
+        </div>
+        <div class="header-right">
+            <span class="user-badge" id="header-username"></span>
+            <span class="role-badge role-admin">ADMIN</span>
+            <button class="btn btn-ghost btn-sm" onclick="openProfileModal()">✏️ Perfil</button>
+            <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir</button>
+        </div>
+    </div>
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="home"       onclick="switchTab('home')">🏠 Inicio</button>
+        <button class="tab-btn"        data-tab="users"      onclick="switchTab('users')">👥 Usuarios</button>
+        <button class="tab-btn"        data-tab="categories" onclick="switchTab('categories')">📁 Categorías</button>
+    </nav>
+</header>
+
+<main class="app-main">
+
+    <!-- ════ SECCIÓN INICIO ════ -->
+    <div id="section-home" class="app-section hidden">
+        <div class="home-wrap">
+
+            <div class="home-greeting">
+                <h1 class="home-title">Bienvenido, <span class="home-name-hl" id="home-name">—</span></h1>
+                <p class="home-subtitle">¿Qué vamos a hacer hoy?</p>
+            </div>
+
+            <div class="home-widgets">
+
+                <!-- Reloj -->
+                <div class="home-widget">
+                    <div class="hw-label">Hora actual</div>
+                    <div class="hw-clock" id="hw-time">--:--:--</div>
+                    <div class="hw-clock-date" id="hw-date"></div>
+                </div>
+
+                <!-- Tiempo -->
+                <div class="home-widget">
+                    <div class="hw-label">Tiempo</div>
+                    <div id="hw-weather-inner" class="hw-weather-wrap">
+                        <div class="hw-weather-loading">
+                            <div class="spinner" style="width:1.6rem;height:1.6rem;border-width:2px;margin:0 auto .5rem"></div>
+                            <span>Obteniendo ubicación...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Apariencia -->
+                <div class="home-widget">
+                    <div class="hw-label">Apariencia</div>
+                    <div class="hw-theme-icon" id="hw-theme-icon">☀️</div>
+                    <div class="hw-theme-name" id="hw-theme-name">Modo claro</div>
+                    <button class="btn btn-primary btn-sm hw-theme-btn" onclick="cycleTheme()">Cambiar tema</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="section-users" class="app-section hidden">
+        <div class="section-header">
+            <h2 id="user-count">Usuarios</h2>
+            <button class="btn btn-primary btn-sm" onclick="openUserModal()">＋ Nuevo usuario</button>
+        </div>
+        <div id="user-container"></div>
+    </div>
+
+    <div id="section-categories" class="app-section hidden">
+        <div class="section-header">
+            <h2>Categorías Globales</h2>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">＋ Nueva categoría</button>
+        </div>
+        <div id="category-container"></div>
+    </div>
+
+</main>
+
+<!-- ════ MODAL USUARIO ════ -->
+<div id="user-modal" class="overlay hidden">
+    <div class="modal-box" style="max-width:480px">
+        <h2 id="user-modal-title">Nuevo usuario</h2>
+        <input type="hidden" id="user-modal-id">
+
+        <div class="form-group">
+            <label for="user-modal-username">Nombre de usuario *</label>
+            <input type="text" id="user-modal-username" placeholder="username" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="user-modal-email">Email</label>
+            <input type="email" id="user-modal-email" placeholder="email@ejemplo.com">
+        </div>
+        <div class="form-group">
+            <label for="user-modal-fullname">Nombre completo</label>
+            <input type="text" id="user-modal-fullname" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+            <label for="user-modal-password">
+                Contraseña
+                <span id="password-hint" class="form-hint-inline hidden">(dejar vacío para no cambiar)</span>
+            </label>
+            <input type="password" id="user-modal-password" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div id="user-modal-error" class="alert alert-error hidden"></div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeUserModal()">Cancelar</button>
+            <button class="btn btn-primary"   onclick="saveUser()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL CATEGORÍA ════ -->
+<div id="category-modal" class="overlay hidden">
+    <div class="modal-box" style="max-width:400px">
+        <h2 id="category-modal-title">Nueva categoría</h2>
+        <input type="hidden" id="category-modal-id">
+
+        <div class="form-group">
+            <label for="category-modal-name">Nombre *</label>
+            <input type="text" id="category-modal-name" placeholder="Nombre de la categoría">
+        </div>
+
+        <div id="category-modal-error" class="alert alert-error hidden"></div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeCategoryModal()">Cancelar</button>
+            <button class="btn btn-primary"   onclick="saveCategory()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ MODAL PERFIL ════ -->
+<div id="profile-modal" class="overlay hidden">
+    <div class="modal-box" style="max-width:460px">
+        <h2>Mi perfil</h2>
+
+        <div id="profile-error"   class="alert alert-error   hidden"></div>
+        <div id="profile-success" class="alert alert-success hidden"></div>
+
+        <div class="profile-section">
+            <h3 class="profile-section-title">Datos personales</h3>
+            <div class="form-group">
+                <label for="profile-username">Usuario (no editable)</label>
+                <input type="text" id="profile-username" disabled style="opacity:.6">
+            </div>
+            <div class="form-group">
+                <label for="profile-fullname">Nombre visible</label>
+                <input type="text" id="profile-fullname" placeholder="Tu nombre completo">
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3 class="profile-section-title">Cambiar contraseña</h3>
+            <p class="form-hint" style="margin-bottom:.75rem">Deja en blanco si no quieres cambiarla.</p>
+            <div class="form-group">
+                <label for="profile-new-password">Nueva contraseña</label>
+                <input type="password" id="profile-new-password" placeholder="••••••••" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label for="profile-confirm-password">Repite la contraseña</label>
+                <input type="password" id="profile-confirm-password" placeholder="••••••••" autocomplete="new-password">
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3 class="profile-section-title">Cambiar email</h3>
+            <p class="form-hint" style="margin-bottom:.25rem">Email actual: <strong id="profile-current-email"></strong></p>
+            <p class="form-hint" style="margin-bottom:.75rem">
+                Te enviaremos un enlace de confirmación al <strong>nuevo</strong> email.
+            </p>
+            <div id="profile-email-success" class="alert alert-success hidden"></div>
+            <div id="profile-email-error"   class="alert alert-error   hidden"></div>
+            <div class="form-row">
+                <div class="form-group" style="flex:1">
+                    <label for="profile-new-email">Nuevo email</label>
+                    <input type="email" id="profile-new-email" placeholder="nuevo@email.com">
+                </div>
+                <div style="display:flex;align-items:flex-end;padding-bottom:.15rem">
+                    <button class="btn btn-secondary btn-sm" onclick="sendEmailChange()">Enviar confirmación</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeProfileModal()">Cancelar</button>
+            <button class="btn btn-primary"   onclick="saveProfile()">Guardar cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- ════ DIÁLOGO CONFIRMACIÓN ════ -->
+<div id="confirm-dialog" class="overlay hidden">
+    <div class="confirm-box">
+        <div class="ci">🗑️</div>
+        <h3 id="confirm-title">¿Eliminar?</h3>
+        <p id="confirm-message">Esta acción no se puede deshacer.</p>
+        <div class="confirm-actions">
+            <button class="btn btn-ghost"  onclick="closeConfirm()">Cancelar</button>
+            <button class="btn btn-danger" onclick="executeConfirm()">Eliminar</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

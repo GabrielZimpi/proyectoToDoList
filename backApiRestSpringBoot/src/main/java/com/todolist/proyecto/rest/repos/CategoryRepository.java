@@ -1,0 +1,10 @@
+package com.todolist.proyecto.rest.repos;
+
+import com.todolist.proyecto.rest.model.Category;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface CategoryRepository extends JpaRepository<Category, Long> {
+    Optional<Category> findByTitle(String title);
+}
